@@ -17,6 +17,16 @@ h1{font-size:20px;font-weight:650;letter-spacing:-.2px}
 .tags{display:flex;gap:8px;flex-wrap:wrap}
 .tag{font-size:11px;font-weight:600;padding:3px 10px;border-radius:5px;border:1px solid rgba(255,255,255,.35)}
 .tag.g{background:#2f7d4a;border-color:#2f7d4a}
+.topright{display:flex;flex-direction:column;align-items:flex-end;gap:10px}
+.actions{display:flex;gap:8px;flex-wrap:wrap}
+.act{font:inherit;font-size:12px;font-weight:600;color:#fff;background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.45);border-radius:6px;padding:6px 12px;cursor:pointer;white-space:nowrap}
+.act:hover{background:rgba(255,255,255,.2)}
+.act.primary{background:#fff;color:var(--navy);border-color:#fff}
+.act.primary:hover{background:#e8eef8}
+.act:focus-visible{outline:2px solid #fff;outline-offset:2px}
+#toast{position:fixed;right:18px;bottom:18px;z-index:99;background:var(--navy);color:#fff;padding:10px 14px;border-radius:8px;box-shadow:0 6px 20px rgba(0,0,0,.25);font-size:13px;opacity:0;transform:translateY(8px);pointer-events:none;transition:opacity .2s,transform .2s}
+#toast.on{opacity:1;transform:none}
+.print-title{display:none}
 nav{display:flex;gap:4px;margin-top:12px;overflow-x:auto}
 nav button{font:inherit;font-size:13px;color:rgba(255,255,255,.75);background:none;border:0;padding:9px 16px;border-radius:7px 7px 0 0;cursor:pointer;white-space:nowrap}
 nav button[aria-selected="true"]{background:var(--bg);color:var(--navy);font-weight:650}
@@ -63,15 +73,33 @@ td{padding:7px 10px;border-bottom:1px solid var(--line)}
 .rec b{display:block;font-size:13px}.rec span{font-size:12px;color:var(--mute)}
 .sec{display:none;flex-direction:column;gap:14px}.sec.on{display:flex}
 footer{font-size:12px;color:var(--mute);padding:0 20px 20px;max-width:1400px;margin:auto}
-@media(max-width:900px){.layout{grid-template-columns:1fr}.kpis{grid-template-columns:1fr 1fr}.cols3,.two{grid-template-columns:1fr}}
+@media print{
+@page{size:A4 landscape;margin:12mm}
+:root{--bg:#fff;--card:#fff;--ink:#000;--mute:#444;--line:#bbb}
+html,body{background:#fff!important;color:#000!important}
+body,body *{-webkit-print-color-adjust:exact;print-color-adjust:exact}
+header,aside,footer,#toast{display:none!important}
+.print-title{display:block;margin-bottom:8mm;padding-bottom:4mm;border-bottom:2px solid #003580}
+.print-title h1{color:#003580;font-size:18pt}
+.print-title div{font-size:10pt;color:#444}
+.layout{display:block;padding:0;max-width:none;margin:0}
+main{display:block}
+.sec{display:flex!important;gap:8mm;break-after:page;page-break-after:always}
+.sec:last-of-type{break-after:auto;page-break-after:auto}
+.card,.kpi,.tp,.rec,.hl,.br,tr{break-inside:avoid;page-break-inside:avoid}
+.card{border-color:#bbb}
+.scroll{overflow:visible}
+}
+@media(max-width:900px){.topright{align-items:flex-start}.layout{grid-template-columns:1fr}.kpis{grid-template-columns:1fr 1fr}.cols3,.two{grid-template-columns:1fr}}
 </style></head>
 <body>
 <header>
 <div class="top"><div><h1>PEN-ODS · Indicador SDG 11.3.1</h1><div class="sub">Eficiência do uso do solo urbano em Angola, 2014–2024</div><div class="sub" id="st">A ligar ao ArcGIS…</div></div>
-<div class="tags"><span class="tag g">ODS 11 · Cidades Sustentáveis</span><span class="tag">GGPEN · SANSA</span></div></div>
+<div class="topright"><div class="tags"><span class="tag g">ODS 11 · Cidades Sustentáveis</span><span class="tag">GGPEN · SANSA</span></div><div class="actions"><button id="btnJson" class="act" type="button" title="Descarregar todos os dados em JSON">↓ Dados (JSON)</button><button id="btnCsv" class="act" type="button" title="Descarregar todas as tabelas em CSV para Excel">↓ CSV</button><button id="btnPrint" class="act primary" type="button" title="Imprimir ou guardar cada secção em PDF">⎙ Imprimir / PDF</button></div></div></div>
 <nav role="tablist">
 <button role="tab" data-t="visao">Visão Geral</button><button role="tab" data-t="luanda">Luanda (Municipal)</button><button role="tab" data-t="cidades">Cidades Nacionais</button><button role="tab" data-t="recomendacoes">Recomendações</button></nav>
 </header>
+<div class="print-title"><h1>PEN-ODS · Indicador SDG 11.3.1</h1><div>Eficiência do uso do solo urbano em Angola, 2014–2024 · Exportado a <span id="pdate"></span></div><div>Fonte: GGPEN · PEN-ODS · SANSA · relatório SDG 11.3.1, 2014–2024</div><div id="printSummary"></div></div>
 <div class="layout">
 <aside>
 <div class="card"><h2>Filtros</h2><div class="lab">Tipologia SDG 11.3.1</div><div class="seg" id="flt"></div>
@@ -110,6 +138,7 @@ footer{font-size:12px;color:var(--mute);padding:0 20px 20px;max-width:1400px;mar
 <div class="rec" style="--c:var(--grn)"><b>Manter a eficiência</b><span>Lubango, Moçâmedes: preservar o desenvolvimento compacto.</span></div></div></div></section>
 </main></div>
 <footer>Fonte: GGPEN, programa PEN-ODS, em parceria com a SANSA. Valores do relatório de análise SDG 11.3.1, 2014–2024. A taxa de crescimento populacional de Luena não consta do relatório.</footer>
+<div id="toast" role="status" aria-live="polite"></div>
 <script>
 let N=[["Soyo",4.16,7.07,.0017],["Luena",1.87,21.83,null],["Ndalatando",1.06,39.15,.0368],["Cabinda",.96,29.08,.0303],["Lobito",.80,1.90,.0024],["Moçâmedes",.67,20.31,.0305],["Lubango",.43,9.67,.0224],["Uíge",.25,9.87,.0398],["Malanje",.22,7.86,.0365]];
 let L=[["Kilamba",74.76],["Belas",34.80],["Bom Jesus",25.03],["Talatona",15.66],["Cabiri",12.70],["Viana",9.58],["Mussulo",8.59],["Camama",8.45],["Mulenvos",7.46],["Kilamba Kiaxi",1.63],["Hoji ya Henda",.45],["Maianga",-.69],["Rangel",-1.66],["Sambizanga",-1.75],["Ingombota",-7.19]];
@@ -178,5 +207,17 @@ async function boot(){
   st.textContent="Dados em directo do ArcGIS · "+j.features.length+" registos · "+new Date().toLocaleTimeString("pt-PT",{hour:"2-digit",minute:"2-digit"});
  }catch(e){st.textContent="Sem ligação ao layer ("+e.message+"). A mostrar os dados do relatório."}
 }
+let toastTimer;
+function toast(msg){const e=document.getElementById("toast");e.textContent=msg;e.classList.add("on");clearTimeout(toastTimer);toastTimer=setTimeout(()=>e.classList.remove("on"),3000)}
+function saveFile(name,content,mime){const url=URL.createObjectURL(new Blob([content],{type:mime+";charset=utf-8"}));const a=document.createElement("a");a.href=url;a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),1000)}
+const stamp=()=>new Date().toISOString().slice(0,10);
+const fmt=(v,d=2)=>v==null?"n.d.":f(v,d);
+function dataset(){return{gerado_em:new Date().toISOString(),periodo:"2014-2024",fonte:"GGPEN · PEN-ODS · SANSA · SDG 11.3.1",filtro_ativo:tip,cidades_nacionais:N.map(([nome,sdg,area,pop])=>({nome,sdg_11_3_1:sdg,sdg_formatado:f(sdg),expansao_area_pct:area,crescimento_populacional:pop,tipologia:typ(sdg)})),luanda_expansao_area:L.map(([nome,area])=>({municipio:nome,expansao_area_pct:area})),luanda_sdg:LS.map(([nome,sdg,tendencia])=>({municipio:nome,sdg_11_3_1:sdg,tendencia})),luanda_crescimento_populacional:LP.map(([nome,taxa])=>({municipio:nome,taxa}))}}
+const cell=v=>{const t=v==null?"n.d.":String(v);return /[;"\r\n]/.test(t)?'"'+t.replace(/"/g,'""')+'"':t};
+function printMeta(){const g=id=>document.getElementById(id).textContent;document.getElementById("pdate").textContent=new Date().toLocaleString("pt-PT");document.getElementById("printSummary").textContent=["Maior sprawl: "+g("h1"),"Mais eficiente: "+g("h2"),"Maior expansão (Luanda): "+g("h3"),"Maior pressão populacional: "+g("h4")].join(" · ")}
+document.getElementById("btnJson").onclick=()=>{saveFile("pen-ods-dados-"+stamp()+".json",JSON.stringify(dataset(),null,2),"application/json");toast("Dados completos descarregados em JSON.")};
+document.getElementById("btnCsv").onclick=()=>{const d=dataset(),rows=[["Conjunto","Nome","SDG 11.3.1","Expansão área (%)","Cresc. pop.","Tipologia","Tendência"]];d.cidades_nacionais.forEach(r=>rows.push(["Cidades nacionais",r.nome,r.sdg_formatado,fmt(r.expansao_area_pct),fmt(r.crescimento_populacional,4),r.tipologia,""]));d.luanda_expansao_area.forEach(r=>rows.push(["Luanda · expansão",r.municipio,"",fmt(r.expansao_area_pct),"","",""]));d.luanda_sdg.forEach(r=>rows.push(["Luanda · SDG",r.municipio,fmt(r.sdg_11_3_1),"","","",r.tendencia]));d.luanda_crescimento_populacional.forEach(r=>rows.push(["Luanda · cresc. pop.",r.municipio,"","",fmt(r.taxa,3),"",""]));saveFile("pen-ods-dados-"+stamp()+".csv","\uFEFF"+rows.map(r=>r.map(cell).join(";")).join("\r\n"),"text/csv");toast("Todas as tabelas descarregadas em CSV.")};
+document.getElementById("btnPrint").onclick=()=>{printMeta();window.print()};
+printMeta();
 render();show();boot();
 </script></body></html>
